@@ -84,6 +84,9 @@ decode it.
 
 1. Create the plan folder with the timestamped name.
 2. Write `plan.md` with:
+   - A `Task: t-xxxx` line near the top, naming the board item's task ID
+     (see the `kanban` skill). A sub-plan with its own board item uses that
+     item's ID; otherwise it repeats the parent's.
    - Goal and scope — stated plainly so a newcomer can follow
    - A simple TLDR overview. Keep this understandable without reading the detailed slices.
    - Assumptions and constraints
@@ -91,6 +94,7 @@ decode it.
    - Validation criteria for each slice
    - Known risks or open questions
 3. Write `progress.md` with:
+   - The same `Task: t-xxxx` line near the top
    - Current status (not started / in progress / blocked / done)
    - Active slice number and name
    - Next intended step

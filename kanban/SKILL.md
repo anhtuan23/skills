@@ -31,14 +31,26 @@ lives on `main`, and a worktree copy goes stale.
 ## Item Format
 
 ```markdown
-- [owner] [P2/M] One-sentence summary of the task. (created YYYY-MM-DD HH:MM ICT on <machine>, <context>)
+- t-xxxx [owner] [P2/M] One-sentence summary of the task. (created YYYY-MM-DD HH:MM ICT on <machine>, <context>)
   - Why or evidence: what prompted it, with file paths, commits, or research notes.
-  - Depends on: `Summary start` of the item that must finish first.
+  - Depends on: t-xxxx (short label) of the item that must finish first.
   - Status (YYYY-MM-DD HH:MM ICT): current state and the next step.
   - Where: machine `<machine>`, branch `<branch>`, worktree `<path>`.
   - Resume: `cd <path> && cat docs/plans/YYMM/DDHHMM-<name>/progress.md`.
 ```
 
+- **Task ID:** every item starts with a permanent ID, `t-` plus 4 random
+  lowercase Crockford Base32 characters (`0-9a-z` without `i l o u`), such as
+  `t-3meh`. Draw it from the main checkout root; never type or invent one:
+
+  ```bash
+  until id="t-$(LC_ALL=C tr -dc '0-9a-hjkmnp-tv-z' </dev/urandom | head -c 4)"; ! grep -rqiwF -- "$id" kanban.md docs; do :; done; echo "$id"
+  ```
+
+  The ID never changes or gets reused: it stays through summary edits, moves,
+  completion, Dropped, and the archive. Search for it with word boundaries:
+  `grep -rniw t-3meh kanban.md docs` and `git log -i --grep=t-3meh`. Why this
+  form: `docs/research/kanban-task-ids.md`.
 - **Owner tag:** the service or area, in square brackets, such as `[trader]`,
   `[fetch]`, or `[deploy]`.
 - **Priority and size tag:** in square brackets after the owner, as
@@ -60,10 +72,11 @@ lives on `main`, and a worktree copy goes stale.
   `TZ=Asia/Ho_Chi_Minh date '+%Y-%m-%d %H:%M ICT'`. Add `started`, `updated`,
   and `completed` to the same parentheses as they happen, so the stamps stay
   together.
-- **Depends on:** add one line per item that must finish first, quoting the
-  start of its summary text, without the tags, so a search finds it. Leave it out when nothing must
-  finish first. Do not use it for a wait on something outside the board; that
-  is `Waiting on`.
+- **Depends on:** add one line per item that must finish first, naming its
+  ID and a short label for humans: `Depends on: t-zp8a (futures research)`.
+  Leave it out when nothing must finish first. Do not use it for a wait on
+  something outside the board; that is `Waiting on`. Refer to other items by
+  ID everywhere, including `Waiting on` and `Revisit`.
 - **To Do items** need the summary, origin, and enough context to act on later.
   `Where` and `Resume` are optional until work starts.
 - **Doing items** must have `Where` and `Resume`. Link the plan folder
@@ -112,7 +125,7 @@ stateDiagram-v2
     Done --> Archive: next month
 ```
 
-1. **Create.** When you find work outside the current task, such as a bug, a
+1. **Create.** Draw a task ID (see Item Format) for every new item. When you find work outside the current task, such as a bug, a
    risk, or a follow-up you are deferring, add it to To Do without asking.
    Name it in your final response.
 2. **Start.** Move the item to Doing, add `started`, `Where`, and
@@ -159,7 +172,7 @@ cd <main checkout>
 git pull --rebase=merges origin main
 # edit kanban.md
 git add kanban.md
-git commit -m "chore(kanban): <start|update|complete|add> <short item name>"
+git commit -m "chore(kanban): <start|update|complete|add> t-xxxx <short item name>"
 git push origin main
 ```
 
@@ -173,3 +186,11 @@ On the first board edit of a new month, move every Done item completed in an
 earlier month to `docs/kanban/YYYY-MM.md` for the month it completed, creating
 the file if needed. Newest first, as on the board. Commit this as its own
 `chore(kanban): archive YYYY-MM` commit.
+Items keep their task IDs unchanged. Before committing, check that no ID is
+used twice; empty output means none is:
+
+```bash
+grep -ohE '^- t-[0-9a-hjkmnp-tv-z]{4} ' kanban.md docs/kanban/*.md | sort | uniq -d
+```
+
+If one is, give the newer item a fresh ID and update any line that cites it.
