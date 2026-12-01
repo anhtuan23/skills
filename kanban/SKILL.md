@@ -1,6 +1,6 @@
 ---
 name: kanban
-description: Create, update, move, complete, and archive items on the repo's shared `kanban.md` task board, then commit and push it so other machines see the change. Use when starting or finishing a task, recording a deferred bug, risk, or follow-up, choosing what to work on next, or tidying the board at the start of a month.
+description: Create, update, move, complete, and archive items on the repo's shared `kanban.md` task board, then commit and push it so other machines see the change. Use when starting or finishing a task, recording a deferred bug, risk, or follow-up, choosing what to work on next, or tidying the board at the start of a week.
 ---
 
 # Kanban
@@ -20,9 +20,9 @@ kanban.md
 │   ├── ### Next        up to 10 items, ranked: work on the top one first
 │   └── ### Backlog     everything else, sorted by priority, then size
 ├── ## 🚫 Blocked       waiting with no known resume time
-├── ## ✅ Done          tasks completed this month
+├── ## ✅ Done          tasks completed this week
 └── ## 🗑️ Dropped       tasks dropped after a decision, with the reason
-docs/kanban/YYYY-MM.md  completed tasks from earlier months
+docs/kanban/YYYY-Www.md  completed tasks from earlier weeks
 ```
 
 Edit `kanban.md` in the main checkout of the repo, not in a worktree. The board
@@ -122,7 +122,7 @@ stateDiagram-v2
     Doing --> Done: complete
     ToDo --> Dropped: drop, with the reason
     Blocked --> Dropped: drop, with the reason
-    Done --> Archive: next month
+    Done --> Archive: next week
 ```
 
 1. **Create.** Draw a task ID (see Item Format) for every new item. When you find work outside the current task, such as a bug, a
@@ -180,12 +180,14 @@ If the push is rejected, run `git pull --rebase=merges origin main` and push
 again. If the rebase conflicts in `kanban.md`, keep both sides' items and
 re-sort them; never drop another agent's item.
 
-## Monthly Archive
+## Weekly Archive
 
-On the first board edit of a new month, move every Done item completed in an
-earlier month to `docs/kanban/YYYY-MM.md` for the month it completed, creating
-the file if needed. Newest first, as on the board. Commit this as its own
-`chore(kanban): archive YYYY-MM` commit.
+On the first board edit of a new ISO week (Monday–Sunday in ICT,
+`TZ=Asia/Ho_Chi_Minh date '+%G-W%V'`), move every Done item completed in an
+earlier week to `docs/kanban/YYYY-Www.md` for the ISO week it completed,
+creating the file if needed. Newest first, as on the board, and add a link
+under `## 🗄️ Archive` in `kanban.md`. Commit this as its own
+`chore(kanban): archive YYYY-Www` commit.
 Items keep their task IDs unchanged. Before committing, check that no ID is
 used twice; empty output means none is:
 
