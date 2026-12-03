@@ -28,6 +28,15 @@ recording it there. Do not invent it.
 6. Verify with the project's health check if documented; otherwise report the
    deployed SHA and command output.
 
+## Load on the production machine
+
+Checks, dependency installs, and test suites compete with the running services.
+When the project's rules forbid them on the production machine at certain times,
+run them on a development machine and push from there. Production then only
+pulls the checked `origin/main` and runs the one build the deploy needs, at low
+priority (`nice -n 19`). If no development machine is reachable, wait; do not
+bypass the project's guard.
+
 ## Failure
 
 On restart or health failure, report output and the previous SHA. Do not roll back
